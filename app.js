@@ -6,6 +6,7 @@ function Portfolio() {
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedProject, setSelectedProject] = useState(null);
     const [zoom, setZoom] = useState(1);
+    const [imageLoading, setImageLoading] = useState(true);
 
     const projects = [
         {
@@ -30,6 +31,7 @@ function Portfolio() {
         setSelectedProject(project);
         setModalOpen(true);
         setZoom(1);
+        setImageLoading(true);
     };
 
     const closeModal = () => {
@@ -89,13 +91,20 @@ function Portfolio() {
                                         <button className="zoom-btn" onClick={resetZoom} title="Reset Zoom">{Math.round(zoom * 100)}%</button>
                                         <button className="zoom-btn" onClick={zoomIn} title="Zoom In">+</button>
                                     </div>
-                                    <div className="image-container">
+                                    {imageLoading && (
+                                        <div className="image-loader">Loading image...</div>
+                                    )}
+                                    <div className="image-container" style={{ display: imageLoading ? 'none' : 'flex' }}>
                                         <img 
                                             src={selectedProject.image} 
                                             alt={selectedProject.title}
+                                            loading="eager"
+                                            onLoad={() => setImageLoading(false)}
+                                            onError={() => setImageLoading(false)}
                                             style={{
                                                 transform: `scale(${zoom})`,
-                                                transition: 'transform 0.2s ease'
+                                                transition: 'transform 0.2s ease',
+                                                willChange: 'transform'
                                             }}
                                         />
                                     </div>
@@ -274,7 +283,7 @@ function Portfolio() {
                         {projects.map((project) => (
                             <div key={project.id} className="project-item">
                                 <div className="project-image" onClick={() => openModal(project)} style={{cursor: 'pointer'}}>
-                                    <img src={project.image} alt={project.title} />
+                                    <img src={project.image} alt={project.title} loading="lazy" />
                                     <div className="image-placeholder">Click to view details</div>
                                 </div>
                                 <h4>{project.title}</h4>
